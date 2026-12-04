@@ -39,6 +39,10 @@ console.log(
 
 ![Two oxide shapes on a pale background](./placeholder.png 'Placeholder caption for the test image.')
 
+![Reference-style placeholder image][sample-image]
+
+[sample-image]: placeholder.png 'Placeholder caption for the reference image.'
+
 ---
 
 | Placeholder heading | Another column |
