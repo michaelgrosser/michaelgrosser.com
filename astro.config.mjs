@@ -18,6 +18,27 @@ export default defineConfig({
     syntaxHighlight: 'prism',
     processor: satteri({
       features: { gfm: { footnotes: { label: 'Notes' } } },
+      mdastPlugins: [
+        () => {
+          /** @type {Map<string, { url: string, title?: string | null }>} */
+          const definitions = new Map();
+          return [
+            {
+              name: 'collect-image-definitions',
+              definition({ identifier, url, title }) {
+                if (!definitions.has(identifier)) definitions.set(identifier, { url, title });
+              },
+            },
+            {
+              name: 'inline-image-references',
+              imageReference({ identifier, alt }) {
+                const definition = definitions.get(identifier);
+                if (definition) return { type: 'image', alt, ...definition };
+              },
+            },
+          ];
+        },
+      ],
       hastPlugins: [
         {
           name: 'writing-prose',
