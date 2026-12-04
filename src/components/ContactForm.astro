@@ -17,9 +17,10 @@ import { CONTACT_LIMITS, HONEYPOT_FIELD, TURNSTILE_SITE_KEY } from '../data/cont
 
 interface Props {
   idPrefix?: string;
+  autofocusName?: boolean;
 }
 
-const { idPrefix = 'contact' } = Astro.props;
+const { idPrefix = 'contact', autofocusName = false } = Astro.props;
 
 const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
 
@@ -49,6 +50,7 @@ const turnstileSiteKey =
               name="name"
               type="text"
               autocomplete="name"
+              autofocus={autofocusName}
               maxlength={CONTACT_LIMITS.name}
               required
               aria-describedby={`${idPrefix}-name-error`}

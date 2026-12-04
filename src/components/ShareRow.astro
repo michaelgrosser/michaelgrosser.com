@@ -1,0 +1,127 @@
+---
+import IconButton from './IconButton.astro';
+
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const email = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`;
+const x = `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
+---
+
+<div class="share" data-share={url}>
+  <IconButton
+    icon="export"
+    label="Share this essay"
+    title="Share this essay"
+    hidden
+    surface
+    aria-expanded="false"
+    aria-controls="share-tray"
+    data-share-toggle
+  />
+  <div id="share-tray" class="share__tray" role="group" aria-label="Share options" hidden>
+    <IconButton
+      icon="envelope-simple"
+      href={email}
+      label="Share by email"
+      title="Share by email"
+      surface
+    />
+    <IconButton icon="link-simple" label="Copy link" title="Copy link" surface data-share-copy />
+    <IconButton icon="x-logo" size={20} href={x} label="Share on X" title="Share on X" surface />
+    <span class="share__divider" aria-hidden="true"></span>
+    <IconButton
+      icon="x"
+      size={20}
+      label="Close share options"
+      title="Close share options"
+      surface
+      data-share-close
+    />
+  </div>
+  <span class="share__status type-mono type-mono-meta" role="status"></span>
+  <noscript>
+    <div class="share__fallback">
+      <IconButton
+        icon="envelope-simple"
+        href={email}
+        label="Share by email"
+        title="Share by email"
+        surface
+      />
+      <IconButton icon="x-logo" size={20} href={x} label="Share on X" title="Share on X" surface />
+    </div>
+  </noscript>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-share]')) {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-share-toggle]')!;
+    const tray = root.querySelector<HTMLElement>('#share-tray')!;
+    const status = root.querySelector<HTMLElement>('[role="status"]')!;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    const setOpen = (open: boolean) => {
+      tray.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        document.addEventListener('keydown', onEscape);
+      } else {
+        document.removeEventListener('keydown', onEscape);
+        status.textContent = '';
+        toggle.focus();
+      }
+    };
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => setOpen(tray.hasAttribute('hidden')));
+    root.querySelector('[data-share-close]')?.addEventListener('click', () => setOpen(false));
+    root.querySelector('[data-share-copy]')?.addEventListener('click', async () => {
+      let message = 'LINK COPIED';
+      try {
+        await navigator.clipboard.writeText(root.dataset.share!);
+      } catch {
+        message = 'COPY FAILED';
+      }
+      if (!tray.hidden) status.textContent = message;
+    });
+  }
+</script>
+
+<style>
+  .share {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .share__tray,
+  .share__fallback {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .share__tray {
+    animation: share-enter var(--duration-standard) var(--easing);
+  }
+  .share__divider {
+    width: var(--border-width-hairline);
+    height: var(--space-6);
+    background: var(--color-border);
+  }
+  .share__status {
+    color: var(--color-accent-strong);
+  }
+  .share__status:empty {
+    position: absolute;
+  }
+  @keyframes share-enter {
+    from {
+      opacity: 0;
+      transform: translateX(calc(-1 * var(--space-2)));
+    }
+  }
+</style>
