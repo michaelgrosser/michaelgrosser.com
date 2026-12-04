@@ -110,6 +110,25 @@ test('shares the canonical essay URL and restores focus on close', async ({ page
   await expect(email).toBeHidden();
 });
 
+test('Escape closes sharing when clicking the toggle leaves focus outside the tray', async ({
+  page,
+}) => {
+  await page.goto(essayPath);
+  const outside = page.getByRole('link', { name: 'Get in touch' });
+  const share = page.getByRole('button', { name: 'Share this essay' });
+  await outside.focus();
+  await share.evaluate((button) => {
+    button.addEventListener('mousedown', (event) => event.preventDefault(), { once: true });
+  });
+  await share.click();
+  await expect(share).toHaveAttribute('aria-expanded', 'true');
+  await expect(outside).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(share).toHaveAttribute('aria-expanded', 'false');
+  await expect(share).toBeFocused();
+});
+
 test('opens contact on demand, retains input and sends within the dialog', async ({ page }) => {
   let challenges = 0;
   await page.route('https://challenges.cloudflare.com/**', (route) => {

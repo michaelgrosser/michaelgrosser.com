@@ -62,10 +62,16 @@ const x = `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encod
     const toggle = root.querySelector<HTMLButtonElement>('[data-share-toggle]')!;
     const tray = root.querySelector<HTMLElement>('#share-tray')!;
     const status = root.querySelector<HTMLElement>('[role="status"]')!;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
     const setOpen = (open: boolean) => {
       tray.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
-      if (!open) {
+      if (open) {
+        document.addEventListener('keydown', onEscape);
+      } else {
+        document.removeEventListener('keydown', onEscape);
         status.textContent = '';
         toggle.focus();
       }
@@ -73,9 +79,6 @@ const x = `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encod
     toggle.hidden = false;
     toggle.addEventListener('click', () => setOpen(tray.hasAttribute('hidden')));
     root.querySelector('[data-share-close]')?.addEventListener('click', () => setOpen(false));
-    root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !tray.hidden) setOpen(false);
-    });
     root.querySelector('[data-share-copy]')?.addEventListener('click', async () => {
       let message = 'LINK COPIED';
       try {
