@@ -5,16 +5,18 @@ import { essayPath, getPublishedEssays } from '../../lib/writing';
 const escapeXml = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
+const encodeHtmlTextForXml = (value: string) => escapeXml(escapeXml(value));
+
 export const GET: APIRoute = async () => {
   const items = (await getPublishedEssays()).map((essay) => {
     const { data } = essay;
     const url = escapeXml(new URL(essayPath(essay), site.url).href);
     return `    <item>
-      <title>${escapeXml(data.title)}</title>
+      <title>${encodeHtmlTextForXml(data.title)}</title>
       <link>${url}</link>
       <guid>${url}</guid>
       <pubDate>${data.date.toUTCString()}</pubDate>
-      <description>${escapeXml(data.description)}</description>
+      <description>${encodeHtmlTextForXml(data.description)}</description>
     </item>`;
   });
 
