@@ -6,36 +6,51 @@
 import Icon, { type IconSize } from './Icon.astro';
 
 interface Props {
-  href: string;
+  href?: string;
   label: string;
   title?: string;
   icon: string;
   size?: IconSize;
   variant?: 'accent' | 'plain';
+  surface?: boolean;
+  [key: string]: unknown;
 }
 
-const { href, label, title, icon, size = 22, variant = 'plain' } = Astro.props;
+const {
+  href,
+  label,
+  title,
+  icon,
+  size = 22,
+  variant = 'plain',
+  surface,
+  ...attributes
+} = Astro.props;
+const Tag = href ? 'a' : 'button';
 
 /*
  * Profiles open in a new tab so the page is not lost; `mailto:` does not, because a
  * blank tab that immediately hands off to a mail client is just a flash of nothing.
  * The accessible name says so — these controls have no visible text to carry the hint.
  */
-const external = href.startsWith('http');
+const external = href?.startsWith('http');
 const accessibleLabel = external ? `${label} (opens in a new tab)` : label;
 ---
 
-<a
+<Tag
   class:list={['icon-button', `icon-button--${variant}`]}
   href={href}
+  type={href ? undefined : 'button'}
   aria-label={accessibleLabel}
   title={title}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
   data-review="icon-button"
+  data-surface={surface ? '' : undefined}
+  {...attributes}
 >
   <Icon name={icon} size={size} />
-</a>
+</Tag>
 
 <style>
   .icon-button {
@@ -58,6 +73,21 @@ const accessibleLabel = external ? `${label} (opens in a new tab)` : label;
 
   .icon-button--plain {
     color: var(--color-text);
+  }
+
+  .icon-button[data-surface] {
+    background: var(--color-surface);
+  }
+
+  button.icon-button {
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .icon-button[aria-expanded='true'] {
+    background: var(--color-surface-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-strong);
   }
 
   .icon-button--accent {
