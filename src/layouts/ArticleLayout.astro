@@ -1,0 +1,133 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { formatEssayDate, readingTime, type Essay } from '../lib/writing';
+import '../styles/prose.css';
+
+interface Props {
+  essay: Essay;
+}
+
+const { essay } = Astro.props;
+const { title, description, date, draft, updated } = essay.data;
+---
+
+<BaseLayout title={`${title} — Michael Grosser`} description={description}>
+  <article class="article container" aria-labelledby="article-title">
+    <div class="article-rail">
+      <a class="article-back type-mono type-mono-tracked" href="/writing">← All writing</a>
+      <p class="article-meta type-mono type-mono-meta">
+        <time datetime={date.toISOString().slice(0, 10)}>{formatEssayDate(date)}</time>
+        <span>{readingTime(essay)} min read</span>
+        {
+          updated && (
+            <span>
+              Updated{' '}
+              <time datetime={updated.toISOString().slice(0, 10)}>{formatEssayDate(updated)}</time>
+            </span>
+          )
+        }
+        {draft && <span>Draft</span>}
+      </p>
+    </div>
+    <header class="article-header">
+      <h1 id="article-title">{title}</h1>
+      <p class="type-lede">{description}</p>
+    </header>
+    <div class="article-content prose">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article {
+    display: grid;
+    grid-template-columns: var(--article-rail) minmax(0, var(--measure-prose));
+    row-gap: var(--space-10);
+    padding-block: var(--section-padding-block);
+  }
+  .article-rail {
+    grid-row: 1 / span 2;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+  .article-back {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: calc(var(--control-size) - var(--border-width-rule));
+  }
+  .article-meta {
+    display: grid;
+    gap: var(--space-2);
+    line-height: var(--leading-lede);
+  }
+  .article-header {
+    padding-bottom: var(--space-10);
+    border-bottom: var(--border-width-hairline) solid var(--color-border);
+  }
+  .article-header h1 {
+    font-size: var(--text-article-title);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+  .article-header .type-lede {
+    margin-top: var(--space-6);
+  }
+  .article-content {
+    grid-column: 2;
+    min-width: 0;
+  }
+  @media (max-width: 1000px) {
+    .article {
+      grid-template-columns: minmax(0, var(--measure-prose));
+      grid-template-areas: 'back' 'header' 'meta' 'body';
+      row-gap: 0;
+    }
+    .article-rail {
+      display: contents;
+    }
+    .article-back {
+      grid-area: back;
+      margin-bottom: var(--space-6);
+    }
+    .article-header {
+      grid-area: header;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .article-meta {
+      grid-area: meta;
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--space-2);
+      margin-block-start: var(--space-6);
+      padding-bottom: var(--space-10);
+      border-bottom: var(--border-width-hairline) solid var(--color-border);
+    }
+    .article-meta > span::before {
+      content: '·';
+      margin-inline-end: var(--space-2);
+    }
+    .article-content {
+      grid-area: body;
+      margin-top: var(--space-10);
+    }
+  }
+  @media (max-width: 700px) {
+    .article {
+      --container-padding: var(--container-padding-compact);
+      padding-block-start: var(--space-18);
+    }
+    .article-header h1 {
+      font-size: var(--text-article-title-compact);
+    }
+    .article-header .type-lede {
+      font-size: var(--text-body);
+      line-height: var(--leading-body);
+    }
+  }
+</style>

@@ -26,6 +26,7 @@ const OUT = join(ROOT, '.review');
 const DIST = join(ROOT, 'dist');
 const PROTOTYPE_DIR = join(ROOT, 'docs/ui/design');
 const PROTOTYPE_FILE = 'Michael Grosser Site.dc.html';
+const FIXTURE_ROUTE = '/writing/placeholder-essay';
 
 // Widths sit on both sides of every breakpoint in docs/ui/README.md
 // (<=1000, <=760, <=700), plus a common phone width.
@@ -95,15 +96,15 @@ async function captureSet(browser, url, label, viewports) {
   return captured;
 }
 
-async function captureHovers(browser, url) {
-  const dir = join(OUT, 'current');
+async function captureHovers(browser, url, label = 'current', targets = HOVER_TARGETS) {
+  const dir = join(OUT, label);
   await mkdir(dir, { recursive: true });
   const page = await openPage(browser, { width: 1440, height: 1200 });
   await page.goto(url, { waitUntil: 'load' });
   await settle(page);
 
   const done = [];
-  for (const target of HOVER_TARGETS) {
+  for (const target of targets) {
     const el = page.locator(target.selector).first();
     if ((await el.count()) === 0) continue;
     await el.hover();
@@ -187,6 +188,20 @@ report.hovers = await captureHovers(browser, urlFor(siteServer));
 console.log('running axe-core...');
 report.axe = await runAxe(browser, urlFor(siteServer));
 
+if (existsSync(join(DIST, 'writing.html'))) {
+  const indexUrl = urlFor(siteServer, '/writing');
+  report.writing = await captureSet(browser, indexUrl, 'writing', viewports);
+  report.writingAxe = await runAxe(browser, indexUrl);
+  if (existsSync(join(DIST, `${FIXTURE_ROUTE.slice(1)}.html`))) {
+    report.writingHovers = await captureHovers(browser, indexUrl, 'writing', [
+      { name: 'hover-writing-row', selector: '[data-review="writing-row"]' },
+    ]);
+    const essayUrl = urlFor(siteServer, FIXTURE_ROUTE);
+    report.essay = await captureSet(browser, essayUrl, 'essay', viewports);
+    report.essayAxe = await runAxe(browser, essayUrl);
+  }
+}
+
 if (wantBaseline) {
   console.log('capturing design prototype baseline...');
   const protoServer = await serveDir(PROTOTYPE_DIR);
@@ -213,8 +228,10 @@ siteServer.close();
 
 await writeFile(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
 
-const overflows = report.current.filter((c) => c.horizontalOverflow > 0);
-const axeCount = Object.values(report.axe ?? {})
+const currentPages = [...report.current, ...(report.writing ?? []), ...(report.essay ?? [])];
+const overflows = currentPages.filter((c) => c.horizontalOverflow > 0);
+const axeCount = [report.axe, report.writingAxe, report.essayAxe]
+  .flatMap((results) => Object.values(results ?? {}))
   .filter(Array.isArray)
   .reduce((n, v) => n + v.length, 0);
 
@@ -227,4 +244,9 @@ console.log(
   }`,
 );
 console.log(`axe violations: ${report.axe?.skipped ?? axeCount}`);
+const consoleErrors = currentPages.flatMap((capture) => capture.consoleErrors);
+if (consoleErrors.length) console.error(consoleErrors);
+if (overflows.length || axeCount || consoleErrors.length || report.axe?.skipped) {
+  process.exitCode = 1;
+}
 if (report.baselineWarning) console.log(`baseline: ${report.baselineWarning}`);

@@ -27,7 +27,10 @@ const {
   noindex = false,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
+const pathname = import.meta.env.PROD
+  ? Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+  : Astro.url.pathname;
+const canonical = new URL(pathname, Astro.site ?? site.url);
 const imageUrl = new URL(image, Astro.site ?? site.url);
 
 const personSchema = {

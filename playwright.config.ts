@@ -16,6 +16,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: `npm run build && node scripts/serve-dist.mjs ${PORT}`,
+    env: { WRITING_FIXTURES: '1' },
     url: `http://127.0.0.1:${PORT}/`,
     // Always start fresh. Reusing a server left over from an earlier build silently
     // tests stale output, which can hide a break as easily as invent one.

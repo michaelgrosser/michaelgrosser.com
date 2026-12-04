@@ -61,6 +61,7 @@ export async function serveDir(dir, port = 0) {
       }
 
       if (path.endsWith('/')) path += 'index.html';
+      else if (!extname(path)) path += '.html';
       const file = join(dir, path);
       if (!file.startsWith(dir)) {
         res.writeHead(403).end();

@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@astrojs/markdown-satteri": "^0.3.8",
     "@axe-core/playwright": "^4.13.0",
     "@cloudflare/workers-types": "^5.20260823.1",
     "@eslint/js": "^10.0.1",

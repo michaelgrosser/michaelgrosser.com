@@ -1,6 +1,6 @@
 # michaelgrosser.com
 
-The personal CV and contact site for Michael Grosser: one static page, one Worker route.
+The personal CV, contact and Writing site for Michael Grosser: static pages, one Worker route.
 
 - **Framework:** [Astro](https://astro.build) in static mode, vanilla CSS, no UI framework.
 - **Hosting:** Cloudflare Workers Static Assets.
@@ -163,6 +163,17 @@ Preview deployments for pull requests are not set up. `wrangler versions upload`
 Worker to already exist, so it is a follow-up to the first deploy rather than part of it —
 and a preview shares the live Worker's secrets, so a form submission from one sends real
 mail.
+
+## Authoring an essay
+
+1. Create a branch and write `src/content/writing/<slug>.md` with `draft: true`. GitHub's web editor works. For an essay with images, use `src/content/writing/<slug>/index.md` and keep images alongside it. Link to them relatively, with alt text and an optional Markdown image title for the caption.
+2. Preview with `npm run dev` at `http://localhost:4321/writing/<slug>`.
+3. Set `draft: false`, open a pull request and merge it. CI deploys on push to `main`.
+4. To edit a published essay, change its Markdown and optionally set `updated` before merging.
+
+Frontmatter requires `title`, `description` (at most 160 characters), and `date` (YYYY-MM-DD). The optional `updated` uses the same date format. Publish dates determine the order; drafts do not appear in the public index.
+
+To build the test essays for review, set `WRITING_FIXTURES=1` when running `npm run build`. Never use this setting for a release.
 
 ## Self-review
 
