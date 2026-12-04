@@ -16,7 +16,24 @@ const { title, description, date, draft, updated } = essay.data;
 const url = new URL(essayPath(essay), Astro.site ?? site.url).href;
 ---
 
-<BaseLayout title={`${title} — Michael Grosser`} description={description}>
+<BaseLayout
+  title={`${title} — Michael Grosser`}
+  {description}
+  type="article"
+  headline={title}
+  image={`${essayPath(essay)}/og.png`}
+  imageAlt={`${title} — ${site.name}`}
+  publishedTime={date.toISOString()}
+  modifiedTime={updated?.toISOString()}
+  noindex={draft}
+>
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/rss+xml"
+    title="Writing"
+    href="/writing/rss.xml"
+  />
   <article class="article container" aria-labelledby="article-title">
     <div class="article-rail">
       <a class="article-back type-mono type-mono-tracked" href="/writing">← All writing</a>

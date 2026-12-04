@@ -16,6 +16,11 @@ interface Props {
   title: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
+  type?: 'profile' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  headline?: string;
   /** Error pages: keep them out of the index, and out of the sitemap. */
   noindex?: boolean;
 }
@@ -24,6 +29,11 @@ const {
   title,
   description = site.description,
   image = '/og-image.jpg',
+  imageAlt = `Portrait of ${site.name}`,
+  type = 'profile',
+  publishedTime,
+  modifiedTime,
+  headline,
   noindex = false,
 } = Astro.props;
 
@@ -33,13 +43,12 @@ const pathname = import.meta.env.PROD
 const canonical = new URL(pathname, Astro.site ?? site.url);
 const imageUrl = new URL(image, Astro.site ?? site.url);
 
-const personSchema = {
-  '@context': 'https://schema.org',
+const person = {
   '@type': 'Person',
   name: site.name,
   jobTitle: site.role,
   url: site.url,
-  image: imageUrl.href,
+  image: new URL('/og-image.jpg', Astro.site ?? site.url).href,
   email: `mailto:${site.email}`,
   address: {
     '@type': 'PostalAddress',
@@ -49,6 +58,21 @@ const personSchema = {
   },
   sameAs: socialLinks.filter((link) => link.href.startsWith('http')).map((link) => link.href),
 };
+const schema =
+  type === 'article'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: headline ?? title,
+        description,
+        url: canonical.href,
+        image: imageUrl.href,
+        datePublished: publishedTime,
+        dateModified: modifiedTime ?? publishedTime,
+        author: person,
+      }
+    : { '@context': 'https://schema.org', ...person, image: imageUrl.href };
+const schemaJson = JSON.stringify(schema).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -77,20 +101,23 @@ const personSchema = {
       font-display: swap paints the text immediately either way.
     -->
 
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={imageUrl.href} />
-    <meta property="og:image:alt" content={`Portrait of ${site.name}`} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:locale" content="en_US" />
-    <meta name="twitter:card" content="summary" />
+    {type === 'article' && <meta property="article:author" content={site.url} />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    <meta name="twitter:card" content={type === 'article' ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl.href} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} is:inline />
+    <script type="application/ld+json" set:html={schemaJson} is:inline />
   </head>
 
   <body>
