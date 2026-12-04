@@ -54,5 +54,6 @@ export const navLinks: readonly NavLink[] = [
   { href: '/#experience', label: 'Experience' },
   { href: '/#technical', label: 'Expertise' },
   { href: '/#education', label: 'Education' },
+  { href: '/writing', label: 'Writing' },
   { href: '/#contact', label: 'Contact', accent: true },
 ];

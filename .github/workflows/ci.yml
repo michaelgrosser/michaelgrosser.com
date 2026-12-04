@@ -41,6 +41,8 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - run: npm run test:e2e
+        env:
+          WRITING_FIXTURES: '1'
 
       - name: Keep the failure screenshots when the suite fails
         if: failure()
