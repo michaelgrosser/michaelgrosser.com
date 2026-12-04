@@ -201,3 +201,72 @@ test.describe('essay without JavaScript', () => {
     await expect(page).toHaveURL('/#contact');
   });
 });
+
+test('publishes article metadata and a full-size share image', async ({ page, request }) => {
+  await page.goto(essayPath);
+  const imageUrl = `${canonical}/og.png`;
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', imageUrl);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    'content',
+    'summary_large_image',
+  );
+  await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute(
+    'content',
+    '2026-09-14T00:00:00.000Z',
+  );
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute(
+    'content',
+    '2026-09-20T00:00:00.000Z',
+  );
+  const schema = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(JSON.parse(schema!)).toMatchObject({
+    '@type': 'BlogPosting',
+    headline: title,
+    url: canonical,
+    image: imageUrl,
+    author: { '@type': 'Person', name: 'Michael Grosser' },
+  });
+  const image = await request.get(`${essayPath}/og.png`);
+  expect(image.ok()).toBeTruthy();
+  const png = await image.body();
+  expect(png.subarray(1, 4).toString()).toBe('PNG');
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  expect((await request.get('/writing/placeholder-draft/og.png')).status()).toBe(404);
+});
+
+test('advertises a valid RSS feed containing only published essays', async ({ page, request }) => {
+  for (const path of ['/writing', essayPath]) {
+    await page.goto(path);
+    await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute(
+      'href',
+      '/writing/rss.xml',
+    );
+  }
+  const response = await request.get('/writing/rss.xml');
+  expect(response.ok()).toBeTruthy();
+  const feed = await page.evaluate(
+    (xml) => {
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      return {
+        version: doc.documentElement.getAttribute('version'),
+        error: doc.querySelector('parsererror')?.textContent,
+        items: [...doc.querySelectorAll('channel > item')].map((item) =>
+          Object.fromEntries([...item.children].map((child) => [child.tagName, child.textContent])),
+        ),
+      };
+    },
+    await response.text(),
+  );
+  expect(feed.error).toBeUndefined();
+  expect(feed.version).toBe('2.0');
+  expect(feed.items).toEqual([
+    {
+      title,
+      link: canonical,
+      guid: canonical,
+      pubDate: 'Mon, 14 Sep 2026 00:00:00 GMT',
+      description: expect.stringContaining('Placeholder standfirst'),
+    },
+  ]);
+});
