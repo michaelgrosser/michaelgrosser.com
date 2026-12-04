@@ -12,7 +12,8 @@ treat `public/` in git history as reference.
 
 | File | Authority |
 |---|---|
-| `docs/ui/README.md` | **Pixel-level spec for the one page.** Colors, sizes, spacing, copy, hover behavior, breakpoints. Final and authoritative. |
+| `docs/ui/README.md` | **Pixel-level spec for the CV page.** Colors, sizes, spacing, copy, hover behavior, breakpoints. Final and authoritative. |
+| `docs/ui/writing/proposal.md` | **Pixel-level spec for the Writing pages.** The companion mock is reference only. |
 | `docs/ui/reference/Personal Site Design System.md` | The design system: brand character, token values, principles, anti-patterns. Read for *why*; the README wins on *what*. |
 | `docs/technical/TECHNICAL_SPEC.md` | Stack, architecture, a11y, security, testing, deployment contract. |
 | `docs/ui/design/*.dc.html` | **Reference only — never port.** Design prototypes using an internal runtime (`support.js`, `<x-dc>`, `{{ }}` holes, `style-hover`, `<sc-if>`). Recreate the behavior in Astro; do not copy the markup, the inline styles, or `support.js`. |
@@ -25,12 +26,14 @@ To view a prototype: `npx serve "docs/ui/design"` — `file://` will not load `s
 
 ## Scope
 
-**One page, one route.** Sticky nav → hero (`#top`) → `01 Experience` → `02 Expertise` →
-`03 Education & Certification` → `04 Contact` → footer. No blog, no portfolio, no project
-pages, no About page, no dark mode.
+**One-page CV.** Sticky nav → hero (`#top`) → `01 Experience` → `02 Expertise` →
+`03 Education & Certification` → `04 Contact` → footer.
 
-Two non-content routes exist for infrastructure reasons and are not exceptions to the
-above: `sitemap.xml` and `404.astro`. The 404 page is what lets Cloudflare answer unmatched
+Long-form essays at `/writing` and `/writing/<slug>`. Static, no comments or reactions.
+No portfolio, no project pages, no About page, no dark mode.
+
+Infrastructure routes: `sitemap.xml`, `404.astro`, `/writing/rss.xml`, and
+`/writing/<slug>/og.png`. The 404 page is what lets Cloudflare answer unmatched
 paths from static assets instead of spending a Worker invocation — see README § Routing.
 
 The technical spec lists possible future page categories (About, Work, case studies). Those
@@ -43,7 +46,8 @@ are *not* in scope — build the architecture so they'd be easy to add, but don'
 - **Cloudflare Workers Static Assets** for hosting; a Worker handles `POST /api/contact`
   only. `wrangler.jsonc` is versioned; secrets live in Cloudflare, never in git.
 - Cloudflare Turnstile + honeypot + server-side validation for the contact form.
-- Total client JS should be roughly: a mobile-menu toggle and a small form-submit handler.
+- Total client JS should be roughly: a mobile-menu toggle, the contact-form handler on any
+  page that offers the form (loaded on first use on essay pages), and the share-row disclosure.
   If a change adds more than that, justify it.
 
 Target structure is in `TECHNICAL_SPEC.md` § Repository Structure.
@@ -75,7 +79,7 @@ The prototype hotlinks CDNs. Production must not.
   `font-display: swap`; do not use the Google Fonts CDN. Confirm the license permits
   redistribution before committing font files to this public repo.
 - **Icons:** Phosphor Regular — `envelope-simple`, `linkedin-logo`, `x-logo`, `list`, `x`,
-  `paper-plane-tilt`. Inline the SVGs and color with `currentColor` rather than the
+  `paper-plane-tilt`, `export`, `link-simple`. Inline the SVGs and color with `currentColor` rather than the
   prototype's `mask-image` + CDN URL trick.
 - **Tech logos:** Simple Icons, vendored locally. Check each vendor's trademark guidance
   before shipping.

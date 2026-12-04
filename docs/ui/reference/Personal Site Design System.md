@@ -6,11 +6,13 @@ This design system defines the visual language for a personal website belonging 
 
 The site is primarily a **CV and contact site**. It is not intended to function as:
 
-- a blog
+- a blog with comments or a feed of updates
 - a project portfolio
 - a startup landing page
 - a developer-themed novelty site
 - a heavily branded corporate site
+
+Long-form essays are allowed.
 
 The system should provide enough structure and consistency for a design agent to create coherent page concepts while still leaving room for visual exploration.
 

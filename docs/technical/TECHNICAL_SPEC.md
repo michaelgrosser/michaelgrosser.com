@@ -198,6 +198,8 @@ Expected page categories may include:
 - Individual project/case-study pages
 - Contact
 
+The Writing index and essays are an implemented page category.
+
 Agents should not invent personal claims, employment details, metrics, testimonials, client names, biographies, project descriptions, or contact details. Content must come from an approved public source or explicit user direction.
 
 Content that is repeated or expected to grow should be represented as structured data/content rather than duplicated markup.
