@@ -207,6 +207,48 @@ test('the built page carries the real Turnstile site key', async ({ page }) => {
   expect(siteKey).toMatch(/^0x/);
 });
 
+test('loads the challenge on first use and submits the generated token', async ({ page }) => {
+  const challengeUrl = /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js\?render=explicit$/;
+  await page.route(challengeUrl, (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `window.turnstile = {
+        ready: (callback) => callback(),
+        render: (container) => {
+          const response = document.createElement('input');
+          response.type = 'hidden';
+          response.name = 'cf-turnstile-response';
+          response.value = 'mock-challenge-token';
+          container.append(response);
+          return 'mock-widget';
+        },
+        reset: () => {},
+      };`,
+    }),
+  );
+  await page.route('**/api/contact', (route) =>
+    route.fulfill({ contentType: 'application/json', body: '{"ok":true}' }),
+  );
+  const challenges: string[] = [];
+  page.on('request', (request) => {
+    if (challengeUrl.test(request.url())) challenges.push(request.url());
+  });
+  await page.goto('/');
+  expect(challenges).toHaveLength(0);
+
+  await nameField(page).fill('Ada Lovelace');
+  await emailField(page).fill('ada@example.com');
+  await messageField(page).fill('Hello, I would like to talk.');
+  const [submission] = await Promise.all([
+    page.waitForRequest((request) => request.url().endsWith('/api/contact')),
+    page.getByRole('button', { name: 'Send', exact: true }).click(),
+  ]);
+
+  expect(submission.postDataJSON()).toMatchObject({ token: 'mock-challenge-token' });
+  expect(challenges).toHaveLength(1);
+  await expect(page.getByText('Message sent.')).toBeVisible();
+});
+
 test('a retired URL redirects permanently to the home page', async ({ request }) => {
   const response = await request.get('/about', { maxRedirects: 0 });
 
