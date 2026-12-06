@@ -25,7 +25,7 @@ function loadChallenge() {
     script.async = true;
     script.addEventListener('load', () => {
       const api = window.turnstile;
-      if (api) api.ready(() => resolve(api));
+      if (api) resolve(api);
       else reject();
     });
     script.addEventListener('error', reject);

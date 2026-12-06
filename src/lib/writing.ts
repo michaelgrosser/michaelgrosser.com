@@ -18,9 +18,11 @@ export async function getEssayPages() {
 export const essayPath = (essay: Essay) => `/writing/${encodeURIComponent(essay.id)}`;
 
 export function readingTime(essay: Essay) {
-  return Math.ceil(
-    (essay.body?.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0) / 230,
-  );
+  const frontmatter = essay.rendered?.metadata?.frontmatter;
+  if (!frontmatter || typeof frontmatter !== 'object' || !('writingWordCount' in frontmatter))
+    return 0;
+  const words = frontmatter.writingWordCount;
+  return typeof words === 'number' ? Math.ceil(words / 230) : 0;
 }
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {

@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import EssayBody from '../../components/EssayBody.astro';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import { getEssayPages, type Essay } from '../../lib/writing';
 
@@ -15,5 +16,5 @@ const { Content } = await render(essay);
 ---
 
 <ArticleLayout essay={essay}>
-  <Content />
+  <EssayBody filePath={essay.filePath}><Content /></EssayBody>
 </ArticleLayout>

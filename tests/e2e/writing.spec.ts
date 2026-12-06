@@ -71,12 +71,16 @@ test('renders accessible prose with no inline styles or horizontal page overflow
     .toBeGreaterThan(0);
   await expect(page.getByText('Placeholder caption for the test image.')).toBeVisible();
   await expect(page.getByRole('table')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Notes', level: 2 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to reference 1' })).toBeVisible();
 });
 
 test('renders reference-style images from the built essay assets', async ({ page }) => {
   await page.goto(essayPath);
   const image = page.getByRole('img', { name: 'Reference-style placeholder image' });
+  const picture = page.locator('picture').filter({ has: image });
+  await expect(picture.locator('source[type="image/avif"]')).toHaveAttribute('srcset', /\.avif/);
+  await expect(picture.locator('source[type="image/webp"]')).toHaveAttribute('srcset', /\.webp/);
   await image.scrollIntoViewIfNeeded();
   await expect
     .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
@@ -106,7 +110,8 @@ test('shares the canonical essay URL and restores focus on close', async ({ page
   );
   await expect(x).toHaveAttribute('target', '_blank');
   await page.getByRole('button', { name: 'Copy link' }).click();
-  await expect(page.getByRole('status')).toHaveText('LINK COPIED');
+  await expect(page.getByRole('status')).toHaveText('Link copied');
+  await expect(page.getByRole('status')).toHaveCSS('text-transform', 'uppercase');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(canonical);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
@@ -136,7 +141,7 @@ test('Escape closes sharing when clicking the toggle leaves focus outside the tr
 
   await page.keyboard.press('Escape');
   await expect(share).toHaveAttribute('aria-expanded', 'false');
-  await expect(share).toBeFocused();
+  await expect(outside).toBeFocused();
 });
 
 test('opens contact on demand, retains input and sends within the dialog', async ({ page }) => {

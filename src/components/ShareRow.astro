@@ -63,9 +63,9 @@ const x = `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encod
     const tray = root.querySelector<HTMLElement>('#share-tray')!;
     const status = root.querySelector<HTMLElement>('[role="status"]')!;
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') setOpen(false, root.contains(document.activeElement));
     };
-    const setOpen = (open: boolean) => {
+    const setOpen = (open: boolean, restoreFocus = true) => {
       tray.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
       if (open) {
@@ -73,18 +73,18 @@ const x = `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encod
       } else {
         document.removeEventListener('keydown', onEscape);
         status.textContent = '';
-        toggle.focus();
+        if (restoreFocus) toggle.focus();
       }
     };
     toggle.hidden = false;
     toggle.addEventListener('click', () => setOpen(tray.hasAttribute('hidden')));
     root.querySelector('[data-share-close]')?.addEventListener('click', () => setOpen(false));
     root.querySelector('[data-share-copy]')?.addEventListener('click', async () => {
-      let message = 'LINK COPIED';
+      let message = 'Link copied';
       try {
         await navigator.clipboard.writeText(root.dataset.share!);
       } catch {
-        message = 'COPY FAILED';
+        message = 'Copy failed';
       }
       if (!tray.hidden) status.textContent = message;
     });
