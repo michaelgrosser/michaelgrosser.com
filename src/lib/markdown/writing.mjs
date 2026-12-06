@@ -99,7 +99,7 @@ export const writingMarkdown = {
             const { title, src, alt } = image.properties;
             if (typeof src !== 'string' || URL.canParse(src) || src.startsWith('/')) return;
             const path = new URL(src, 'file:///').pathname;
-            const picture = /\.(?:avif|jpe?g|png|tiff|webp)$/.test(path);
+            const picture = /\.(?:avif|jpe?g|png|tiff|webp)$/i.test(path);
             return {
               type: 'element',
               tagName: 'figure',
