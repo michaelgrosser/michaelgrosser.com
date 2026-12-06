@@ -140,6 +140,8 @@ async function captureEssayActions(browser, url) {
   for (const { width, height } of [
     { width: 1440, height: 900 },
     { width: 1440, height: 600 },
+    { width: 900, height: 900 },
+    { width: 740, height: 900 },
     { width: 390, height: 900 },
   ]) {
     const page = await openPage(browser, { width, height });
