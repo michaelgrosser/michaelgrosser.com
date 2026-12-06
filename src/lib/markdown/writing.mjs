@@ -98,19 +98,23 @@ export const writingMarkdown = {
               return;
             const { title, src, alt } = image.properties;
             if (typeof src !== 'string' || URL.canParse(src) || src.startsWith('/')) return;
+            const path = new URL(src, 'file:///').pathname;
+            const picture = /\.(?:avif|jpe?g|png|tiff|webp)$/.test(path);
             return {
               type: 'element',
               tagName: 'figure',
               properties: {},
               children: [
-                {
-                  type: 'element',
-                  tagName: 'span',
-                  properties: {
-                    dataWritingPicture: encodeURIComponent(JSON.stringify({ src, alt })),
-                  },
-                  children: [],
-                },
+                picture
+                  ? {
+                      type: 'element',
+                      tagName: 'span',
+                      properties: {
+                        dataWritingPicture: encodeURIComponent(JSON.stringify({ src, alt })),
+                      },
+                      children: [],
+                    }
+                  : { ...image, properties: { src, alt, loading: 'lazy' } },
                 ...(typeof title === 'string'
                   ? [
                       {
