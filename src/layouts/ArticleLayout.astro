@@ -5,6 +5,7 @@ import ContactDialog from '../components/ContactDialog.astro';
 import ShareRow from '../components/ShareRow.astro';
 import { site } from '../data/site';
 import { essayPath, formatEssayDate, readingTime, type Essay } from '../lib/writing';
+import { writingOgSize } from '../lib/writing-og';
 import '../styles/prose.css';
 
 interface Props {
@@ -23,6 +24,7 @@ const url = new URL(essayPath(essay), Astro.site ?? site.url).href;
   headline={title}
   image={`${essayPath(essay)}/og.png`}
   imageAlt={`${title} — ${site.name}`}
+  imageSize={writingOgSize}
   publishedTime={date.toISOString()}
   modifiedTime={updated?.toISOString()}
   noindex={draft}

@@ -5,6 +5,7 @@ import encode from '../../../assets/og/EncodeSansSemiExpanded-SemiBold.ttf?inlin
 import fira from '../../../assets/og/FiraMono-Regular.ttf?inline';
 import { site } from '../../../data/site';
 import { formatEssayDate, getEssayPages, type Essay } from '../../../lib/writing';
+import { writingOgPalette, writingOgSize } from '../../../lib/writing-og';
 
 const decode = (font: string) => Buffer.from(font.split(',')[1], 'base64');
 const sans = 'Encode Sans Semi Expanded';
@@ -28,9 +29,9 @@ export const GET: APIRoute<{ essay: Essay }> = async ({ props: { essay } }) => {
           width: '100%',
           height: '100%',
           padding: '72px 78px 66px',
-          borderLeft: '20px solid #b64834',
-          backgroundColor: '#f7f8fa',
-          color: '#17191d',
+          borderLeft: `20px solid ${writingOgPalette.accent}`,
+          backgroundColor: writingOgPalette.canvas,
+          color: writingOgPalette.ink,
           fontFamily: sans,
           fontWeight: 600,
         },
@@ -48,7 +49,7 @@ export const GET: APIRoute<{ essay: Essay }> = async ({ props: { essay } }) => {
                       fontWeight: 400,
                       fontSize: 20,
                       letterSpacing: '0.1em',
-                      color: '#803126',
+                      color: writingOgPalette.oxide,
                     },
                     children: `WRITING · ${formatEssayDate(essay.data.date).toUpperCase()}`,
                   },
@@ -83,7 +84,7 @@ export const GET: APIRoute<{ essay: Essay }> = async ({ props: { essay } }) => {
                 right: 78,
                 alignItems: 'baseline',
                 justifyContent: 'space-between',
-                borderTop: '1px solid #dde1e6',
+                borderTop: `1px solid ${writingOgPalette.border}`,
                 paddingTop: 28,
               },
               children: [
@@ -96,7 +97,7 @@ export const GET: APIRoute<{ essay: Essay }> = async ({ props: { essay } }) => {
                       fontWeight: 400,
                       fontSize: 18,
                       letterSpacing: '0.06em',
-                      color: '#686e76',
+                      color: writingOgPalette.muted,
                     },
                     children: 'MICHAELGROSSER.COM/WRITING',
                   },
@@ -107,7 +108,7 @@ export const GET: APIRoute<{ essay: Essay }> = async ({ props: { essay } }) => {
         ],
       },
     },
-    { width: 1200, height: 630, fonts },
+    { ...writingOgSize, fonts },
   );
   const png = new Resvg(svg).render().asPng();
   return new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png' } });
