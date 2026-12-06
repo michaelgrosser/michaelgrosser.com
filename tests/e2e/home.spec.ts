@@ -213,7 +213,6 @@ test('loads the challenge on first use and submits the generated token', async (
     route.fulfill({
       contentType: 'text/javascript',
       body: `window.turnstile = {
-        ready: (callback) => callback(),
         render: (container) => {
           const response = document.createElement('input');
           response.type = 'hidden';
