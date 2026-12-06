@@ -70,12 +70,16 @@ test('renders accessible prose with no inline styles or horizontal page overflow
     .toBeGreaterThan(0);
   await expect(page.getByText('Placeholder caption for the test image.')).toBeVisible();
   await expect(page.getByRole('table')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Notes', level: 2 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to reference 1' })).toBeVisible();
 });
 
 test('renders reference-style images from the built essay assets', async ({ page }) => {
   await page.goto(essayPath);
   const image = page.getByRole('img', { name: 'Reference-style placeholder image' });
+  const picture = page.locator('picture').filter({ has: image });
+  await expect(picture.locator('source[type="image/avif"]')).toHaveAttribute('srcset', /\.avif/);
+  await expect(picture.locator('source[type="image/webp"]')).toHaveAttribute('srcset', /\.webp/);
   await image.scrollIntoViewIfNeeded();
   await expect
     .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
