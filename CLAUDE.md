@@ -59,7 +59,8 @@ Target structure is in `TECHNICAL_SPEC.md` § Repository Structure.
   at the point of use). Don't tweak a token to fix one component.
 - **Light mode only.** No `prefers-color-scheme` handling.
 - **Oxide (`#B64834`) is an accent, not a theme.** It should occupy a small fraction of the
-  page: the hero band tint, the primary button, active timeline dot, links, hover states.
+  page: the hero band tint, the primary button, active timeline dot, links, hover states,
+  and the Writing uses in `docs/ui/writing/proposal.md`.
 - **No shadows anywhere.** No gradients. No cards-around-everything — use whitespace,
   hairlines, and type for structure.
 - The prototype fakes responsiveness with `!important` overrides on `data-r` attributes.
@@ -135,7 +136,7 @@ Dispatch them concurrently; neither needs the other's output.
 
 The browser harness is `scripts/review/capture.mjs`, writing to `.review/` (gitignored). Its
 hover captures depend on `data-review` attributes — `experience-row`, `education-item`,
-`logo`, `icon-button`, `primary-button` — so add those attributes as you build the
+`logo`, `icon-button`, `primary-button`, `writing-row` — so add those attributes as you build the
 components, or those states never get checked.
 
 Reading CSS is not the same as seeing the page. Do not skip the visual step.
