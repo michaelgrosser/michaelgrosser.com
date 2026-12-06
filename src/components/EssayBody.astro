@@ -7,13 +7,14 @@ interface Props {
 }
 
 const { filePath } = Astro.props;
-const images = import.meta.glob<ImageMetadata>('/src/**/*.{avif,gif,jpeg,jpg,png,svg,tiff,webp}', {
-  import: 'default',
-});
+const images = import.meta.glob<ImageMetadata>(
+  '/src/content/writing/**/*.{avif,jpeg,jpg,png,tiff,webp}',
+  { import: 'default' },
+);
 const fixtureImages =
   import.meta.env.WRITING_FIXTURES === '1'
     ? import.meta.glob<ImageMetadata>(
-        '/tests/fixtures/writing/**/*.{avif,gif,jpeg,jpg,png,svg,tiff,webp}',
+        '/tests/fixtures/writing/**/*.{avif,jpeg,jpg,png,tiff,webp}',
         { import: 'default' },
       )
     : {};
@@ -39,7 +40,7 @@ const parts = await Promise.all(
       <Picture
         src={part.image}
         alt={part.alt}
-        formats={part.image.format === 'svg' || part.image.format === 'gif' ? [] : ['avif', 'webp']}
+        formats={['avif', 'webp']}
         width={1240}
         loading="lazy"
       />
