@@ -4,7 +4,9 @@ Target repo: `C:\Users\micha\Workspace\michaelgrosser.com`
 
 ## Overview
 
-A single-page personal site for Michael Grosser, Principal Software Engineer. It is a CV and contact site — no blog, no project portfolio, no additional routes. Sections, in order: sticky nav → hero → 01 Experience → 02 Expertise (tech logos) → 03 Education & Certification → 04 Contact (copy + form) → footer.
+A personal site for Michael Grosser, Principal Software Engineer. The CV and contact page remains a single page: sticky nav → hero → 01 Experience → 02 Expertise (tech logos) → 03 Education & Certification → 04 Contact (copy + form) → footer. No project portfolio.
+
+The separate Writing index (`/writing`) and long-form essays (`/writing/<slug>`) follow the [Writing pixel spec](writing/proposal.md). The essays are static, with no comments or reactions.
 
 ## About the design files
 
@@ -86,6 +88,7 @@ breakpoint list further down does not mention the form; side by side at that wid
 - Inner row: max-width 1100, padding `20px 32px`, space-between.
 - Left: "Michael Grosser" — 16px/600, `-0.01em`, ink, links to `#top`.
 - Right (desktop): Experience · Expertise · Education (ink-secondary, hover → ink) and Contact (oxide-500, hover → oxide-700); 15px/500, gap 32px.
+- When at least one essay is published, add Writing between Education and Contact in both menus. On `/writing` and its essay pages it has `aria-current="page"`, with ink text and a 2px oxide rule on the desktop nav hairline, or a 7×7px oxide square after the mobile label. See the [Writing nav spec](writing/proposal.md#1-nav).
 - **≤760px**: links hidden; a 46×46 hamburger button appears on the right (1px `#DDE1E6` border, radius 10, hover border oxide-500). Icon: Phosphor `list` 24px; when open, Phosphor `x` 22px, `aria-expanded` bound to state.
 - Open state renders a panel below the bar: white, top border `#DDE1E6`, padding `8px 32px 20px`, one link per row at 17px/500 with `14px 0` padding and `1px solid #F0F2F5` dividers (last row no divider, oxide-500). Selecting a link closes the menu.
 
