@@ -1,0 +1,51 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  filePath?: string;
+}
+
+const { filePath } = Astro.props;
+const images = import.meta.glob<ImageMetadata>(
+  '/src/content/writing/**/*.{avif,jpeg,jpg,png,tiff,webp}',
+  { import: 'default', caseSensitive: false },
+);
+const fixtureImages =
+  import.meta.env.WRITING_FIXTURES === '1'
+    ? import.meta.glob<ImageMetadata>(
+        '/tests/fixtures/writing/**/*.{avif,jpeg,jpg,png,tiff,webp}',
+        { import: 'default', caseSensitive: false },
+      )
+    : {};
+
+// Markdown emits placeholders only for local standalone images. The rest of the
+// essay comes from Astro's normal content renderer, including inline images.
+const html = (await Astro.slots.render('default')) ?? '';
+const parts = await Promise.all(
+  html.split(/<span data-writing-picture="([^"]+)"><\/span>/g).map(async (part, index) => {
+    if (index % 2 === 0) return { html: part };
+    const { src, alt } = JSON.parse(decodeURIComponent(part)) as { src: string; alt?: string };
+    const path = decodeURI(new URL(src, new URL(filePath ?? '', 'file:///')).pathname);
+    const image = await (images[path] ?? fixtureImages[path])?.();
+    if (!image) throw new Error(`Essay image not found: ${src} (in ${filePath})`);
+    return { image, alt: alt ?? '' };
+  }),
+);
+---
+
+{
+  parts.map((part) =>
+    part.image ? (
+      <Picture
+        src={part.image}
+        alt={part.alt}
+        formats={['avif', 'webp']}
+        width={1240}
+        loading="lazy"
+      />
+    ) : (
+      <Fragment set:html={part.html} />
+    ),
+  )
+}

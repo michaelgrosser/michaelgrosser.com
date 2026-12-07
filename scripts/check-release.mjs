@@ -55,6 +55,17 @@ if (!existsSync(DIST)) {
   if (!existsSync(join(DIST, '_headers'))) {
     failures.push('dist/_headers is missing — the site would ship with no security headers.');
   }
+
+  const fixtureRoot = resolve(import.meta.dirname, '../tests/fixtures/writing');
+  const fixtures = await readdir(fixtureRoot, { withFileTypes: true });
+  for (const fixture of fixtures) {
+    if (!fixture.isDirectory() && !fixture.name.endsWith('.md')) continue;
+    const slug = fixture.name.replace(/\.md$/, '');
+    const route = join(DIST, 'writing', slug);
+    if (existsSync(route) || existsSync(`${route}.html`)) {
+      failures.push(`Writing fixture "${slug}" reached dist/ — rebuild without WRITING_FIXTURES.`);
+    }
+  }
 }
 
 if (failures.length > 0) {

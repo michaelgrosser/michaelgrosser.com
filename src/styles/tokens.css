@@ -45,6 +45,7 @@
   --color-surface-translucent: rgb(255 255 255 / 0.92);
   /* Tinted surface: the hero band and every hover tint. */
   --color-surface-accent: var(--palette-oxide-50);
+  --color-scrim: rgb(247 248 250 / 0.78);
   /* The sent-confirmation card, a shade lighter again. */
   --color-surface-sent: var(--palette-oxide-25);
 
@@ -96,6 +97,11 @@
   --text-subtitle: 20px;
   --text-lede: 20px;
   --text-body: 17px;
+  --text-prose: 18px;
+  --text-article-title: 48px;
+  --text-article-title-compact: 32px;
+  --text-small: 14px;
+  --text-code: 15px;
   --text-control: 16px;
   --text-brand: 16px;
   --text-nav: 15px;
@@ -138,6 +144,7 @@
   --container-padding-compact: var(--space-6);
   --section-padding-block: var(--space-24);
   --measure-lede: 620px;
+  --measure-prose: var(--measure-lede);
   --measure-body: 680px;
   --measure-narrow: 420px;
   --measure-card: 380px;
@@ -145,8 +152,10 @@
   --portrait-width-compact: 260px;
   --portrait-overhang: 128px;
   --timeline-column: 200px;
+  --article-rail: calc(var(--timeline-column) + var(--space-5));
   --timeline-column-compact: 120px;
   --control-size: 46px;
+  --panel-width: 480px;
   /* Clearance so in-page anchors do not land under the sticky nav. */
   --scroll-offset: 88px;
   --logo-height: 38px;

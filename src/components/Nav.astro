@@ -7,6 +7,12 @@
  */
 import Icon from './Icon.astro';
 import { navLinks, site } from '../data/site';
+import { getPublishedEssays } from '../lib/writing';
+
+const showWriting = (await getPublishedEssays()).length > 0;
+const links = navLinks.filter(({ href }) => href !== '/writing' || showWriting);
+const onWriting = /^\/writing(?:\/|$)/.test(Astro.routePattern);
+const current = (href: string) => (href === '/writing' && onWriting ? 'page' : undefined);
 ---
 
 <header class="nav">
@@ -16,9 +22,13 @@ import { navLinks, site } from '../data/site';
 
       <ul class="nav__links">
         {
-          navLinks.map((link) => (
+          links.map((link) => (
             <li>
-              <a class:list={['nav__link', { 'nav__link--accent': link.accent }]} href={link.href}>
+              <a
+                class:list={['nav__link', { 'nav__link--accent': link.accent }]}
+                href={link.href}
+                aria-current={current(link.href)}
+              >
                 {link.label}
               </a>
             </li>
@@ -42,11 +52,12 @@ import { navLinks, site } from '../data/site';
     <div class="nav__menu" id="nav-menu" data-nav-menu hidden>
       <ul class="container nav__menu-list">
         {
-          navLinks.map((link) => (
+          links.map((link) => (
             <li>
               <a
                 class:list={['nav__menu-link', { 'nav__menu-link--accent': link.accent }]}
                 href={link.href}
+                aria-current={current(link.href)}
               >
                 {link.label}
               </a>
@@ -113,6 +124,20 @@ import { navLinks, site } from '../data/site';
     color: var(--color-text);
   }
 
+  .nav__link[aria-current='page'] {
+    position: relative;
+    color: var(--color-text);
+  }
+
+  .nav__link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--nav-link-padding-block) - var(--space-5) - var(--border-width-hairline));
+    height: var(--border-width-rule);
+    background: var(--color-accent);
+  }
+
   .nav__link--accent {
     color: var(--color-accent);
   }
@@ -177,6 +202,16 @@ import { navLinks, site } from '../data/site';
 
   .nav__menu-link--accent {
     color: var(--color-accent);
+  }
+
+  .nav__menu-link[aria-current='page']::after {
+    content: '';
+    display: inline-block;
+    vertical-align: middle;
+    width: calc(var(--space-2) - var(--border-width-hairline));
+    height: calc(var(--space-2) - var(--border-width-hairline));
+    margin-inline-start: var(--space-2);
+    background: var(--color-accent);
   }
 
   @media (max-width: 760px) {
