@@ -15,6 +15,7 @@ Both are authoritative — read them before changing anything visual or structur
 | Command                 | What it does                                             |
 | ----------------------- | -------------------------------------------------------- |
 | `npm run dev`           | Astro dev server                                         |
+| `npm run cms`           | Local-only Writing editor (see Authoring an essay)       |
 | `npm run build`         | Static build into `dist/`                                |
 | `npm run preview`       | Serve the built site                                     |
 | `npm run format:check`  | Prettier                                                 |
@@ -172,6 +173,23 @@ mail.
 4. To edit a published essay, change its Markdown and optionally set `updated` before merging.
 
 Frontmatter requires `title`, `description` (at most 160 characters), and `date` (YYYY-MM-DD). The optional `updated` uses the same date format. Publish dates determine the order; drafts do not appear in the public index.
+
+### Writing in the local editor
+
+`npm run cms` serves a rich-text editor ([Sveltia CMS](https://sveltiacms.app)) at
+`http://127.0.0.1:4322`. Open it in Chrome or Edge, choose **Work with Local Repository**, and
+pick this repository's folder. It reads and writes `src/content/writing/<slug>/index.md`
+directly; nothing is deployed, signed in to or committed. Run `npm run dev` alongside it to see
+the essay on the real layout. The editor lives in `cms/`, outside `src/` and `public/`, so it is
+never part of the build.
+
+- Run `npm run format` before committing. The editor writes valid Markdown in its own style
+  (`***` rules, unpadded tables, double-quoted titles); Prettier puts it back, and CI checks it.
+- Type footnotes in **Edit in Markdown** mode. In rich-text mode `[^note]` is escaped and
+  renders as literal text. Existing footnotes and reference-style images are kept as written.
+- For an image caption, fill in **Title**, not **Caption**. Caption writes a raw HTML
+  `<figure>`, which skips the responsive image pipeline.
+- Leave **Settings > Developer > Git Commits** off.
 
 To build the test essays for review, set `WRITING_FIXTURES=1` when running `npm run build`. Never use this setting for a release.
 
