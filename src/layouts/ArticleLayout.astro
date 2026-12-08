@@ -1,6 +1,11 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import { formatEssayDate, readingTime, type Essay } from '../lib/writing';
+import Button from '../components/Button.astro';
+import ContactDialog from '../components/ContactDialog.astro';
+import ShareRow from '../components/ShareRow.astro';
+import { site } from '../data/site';
+import { essayPath, formatEssayDate, readingTime, type Essay } from '../lib/writing';
+import { writingOgSize } from '../lib/writing-og';
 import '../styles/prose.css';
 
 interface Props {
@@ -9,9 +14,28 @@ interface Props {
 
 const { essay } = Astro.props;
 const { title, description, date, draft, updated } = essay.data;
+const url = new URL(essayPath(essay), Astro.site ?? site.url).href;
 ---
 
-<BaseLayout title={`${title} — Michael Grosser`} description={description}>
+<BaseLayout
+  title={`${title} — Michael Grosser`}
+  {description}
+  type="article"
+  headline={title}
+  image={`${essayPath(essay)}/og.png`}
+  imageAlt={`${title} — ${site.name}`}
+  imageSize={writingOgSize}
+  publishedTime={date.toISOString()}
+  modifiedTime={updated?.toISOString()}
+  noindex={draft}
+>
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/rss+xml"
+    title="Writing"
+    href="/writing/rss.xml"
+  />
   <article class="article container" aria-labelledby="article-title">
     <div class="article-rail">
       <a class="article-back type-mono type-mono-tracked" href="/writing">← All writing</a>
@@ -36,7 +60,26 @@ const { title, description, date, draft, updated } = essay.data;
     <div class="article-content prose">
       <slot />
     </div>
+    <footer class="article-footer">
+      <p class="type-mono type-mono-tracked">
+        {site.name} · <time datetime={date.toISOString().slice(0, 10)}>{formatEssayDate(date)}</time
+        >
+      </p>
+      <div class="article-actions">
+        <Button
+          href="/#contact"
+          class="article-contact"
+          data-contact-open
+          data-review="primary-button"
+        >
+          Get in touch
+        </Button>
+        <ShareRow {title} {url} />
+      </div>
+      <a class="article-back type-mono type-mono-tracked" href="/writing">← All writing</a>
+    </footer>
   </article>
+  <ContactDialog />
 </BaseLayout>
 
 <style>
@@ -81,10 +124,30 @@ const { title, description, date, draft, updated } = essay.data;
     grid-column: 2;
     min-width: 0;
   }
+  .article-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    grid-column: 2;
+    margin-top: var(--space-6);
+    padding-top: var(--space-10);
+    border-top: var(--border-width-hairline) solid var(--color-border);
+  }
+  .article-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+  .article-contact {
+    anchor-name: --contact-trigger;
+  }
   @media (max-width: 1000px) {
     .article {
       grid-template-columns: minmax(0, var(--measure-prose));
-      grid-template-areas: 'back' 'header' 'meta' 'body';
+      grid-template-areas: 'back' 'header' 'meta' 'body' 'footer';
       row-gap: 0;
     }
     .article-rail {
@@ -116,6 +179,10 @@ const { title, description, date, draft, updated } = essay.data;
       grid-area: body;
       margin-top: var(--space-10);
     }
+    .article-footer {
+      grid-area: footer;
+      margin-top: var(--space-16);
+    }
   }
   @media (max-width: 700px) {
     .article {
@@ -128,6 +195,9 @@ const { title, description, date, draft, updated } = essay.data;
     .article-header .type-lede {
       font-size: var(--text-body);
       line-height: var(--leading-body);
+    }
+    .article-contact {
+      width: 100%;
     }
   }
 </style>

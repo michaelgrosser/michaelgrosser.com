@@ -12,6 +12,13 @@ const essays = await getPublishedEssays();
 ---
 
 <BaseLayout title="Writing — Michael Grosser">
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/rss+xml"
+    title="Writing"
+    href="/writing/rss.xml"
+  />
   <section class="writing container" aria-labelledby="writing-title">
     {
       essays.length > 0 && (
