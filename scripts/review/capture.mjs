@@ -134,7 +134,49 @@ async function captureHovers(browser, url, label = 'current', targets = HOVER_TA
   return done;
 }
 
-async function runAxe(browser, url) {
+async function captureEssayActions(browser, url) {
+  const dir = join(OUT, 'essay');
+  const captures = [];
+  for (const { width, height } of [
+    { width: 1440, height: 900 },
+    { width: 1440, height: 600 },
+    { width: 900, height: 900 },
+    { width: 740, height: 900 },
+    { width: 390, height: 900 },
+  ]) {
+    const page = await openPage(browser, { width, height });
+    const consoleErrors = [];
+    page.on('pageerror', (e) => consoleErrors.push(String(e)));
+    page.on(
+      'console',
+      (m) =>
+        m.type() === 'error' && !m.text().includes('ERR_FAILED') && consoleErrors.push(m.text()),
+    );
+    await page.goto(url, { waitUntil: 'load' });
+    await settle(page);
+    const share = page.getByRole('button', { name: 'Share this essay' });
+    await share.click();
+    await page.locator('article footer').scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: join(dir, `share-open-${width}x${height}.png`),
+      animations: 'disabled',
+    });
+    const horizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    await page.getByRole('link', { name: 'Get in touch' }).click();
+    await page.getByRole('dialog').waitFor();
+    await page.screenshot({
+      path: join(dir, `contact-open-${width}x${height}.png`),
+      animations: 'disabled',
+    });
+    captures.push({ viewport: `${width}x${height}`, width, horizontalOverflow, consoleErrors });
+    await page.close();
+  }
+  return captures;
+}
+
+async function runAxe(browser, url, openContact = false) {
   let AxeBuilder;
   try {
     ({ default: AxeBuilder } = await import('@axe-core/playwright'));
@@ -145,11 +187,18 @@ async function runAxe(browser, url) {
   const results = {};
   for (const width of [1440, 740, 390]) {
     // AxeBuilder refuses pages created straight off the browser.
-    const context = await browser.newContext({ viewport: { width, height: 1200 } });
+    const context = await browser.newContext({
+      viewport: { width, height: 1200 },
+      reducedMotion: 'reduce',
+    });
     await context.route('https://challenges.cloudflare.com/**', (route) => route.abort());
     const page = await context.newPage();
     await page.goto(url, { waitUntil: 'load' });
     await settle(page);
+    if (openContact) {
+      await page.getByRole('link', { name: 'Get in touch' }).click();
+      await page.getByRole('dialog').waitFor();
+    }
     const scan = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -199,6 +248,8 @@ if (existsSync(join(DIST, 'writing.html'))) {
     const essayUrl = urlFor(siteServer, FIXTURE_ROUTE);
     report.essay = await captureSet(browser, essayUrl, 'essay', viewports);
     report.essayAxe = await runAxe(browser, essayUrl);
+    report.essayActions = await captureEssayActions(browser, essayUrl);
+    report.contactAxe = await runAxe(browser, essayUrl, true);
   }
 }
 
@@ -228,9 +279,14 @@ siteServer.close();
 
 await writeFile(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
 
-const currentPages = [...report.current, ...(report.writing ?? []), ...(report.essay ?? [])];
+const currentPages = [
+  ...report.current,
+  ...(report.writing ?? []),
+  ...(report.essay ?? []),
+  ...(report.essayActions ?? []),
+];
 const overflows = currentPages.filter((c) => c.horizontalOverflow > 0);
-const axeCount = [report.axe, report.writingAxe, report.essayAxe]
+const axeCount = [report.axe, report.writingAxe, report.essayAxe, report.contactAxe]
   .flatMap((results) => Object.values(results ?? {}))
   .filter(Array.isArray)
   .reduce((n, v) => n + v.length, 0);

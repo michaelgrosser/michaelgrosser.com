@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 const essayPath = '/writing/placeholder-essay';
 const title = 'Placeholder essay title for testing the wrapping of long article headlines';
+const canonical = `https://www.michaelgrosser.com${essayPath}`;
 
 test('lists published essays and navigates through a writing row', async ({ page }) => {
   await page.goto('/writing');
@@ -85,4 +86,123 @@ test('renders reference-style pictures with mixed-case asset extensions', async 
     .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
     .toBeGreaterThan(0);
   await expect(page.getByText('Placeholder caption for the reference image.')).toBeVisible();
+});
+
+test('shares the canonical essay URL and restores focus on close', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(essayPath);
+  const share = page.getByRole('button', { name: 'Share this essay' });
+  await share.focus();
+  await page.keyboard.press('Enter');
+  await expect(share).toHaveAttribute('aria-expanded', 'true');
+  const email = page.getByRole('link', { name: 'Share by email' });
+  await page.keyboard.press('Tab');
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAttribute(
+    'href',
+    `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(canonical)}`,
+  );
+  const x = page.getByRole('link', { name: 'Share on X (opens in a new tab)' });
+  await expect(x).toHaveAttribute(
+    'href',
+    `https://x.com/intent/post?url=${encodeURIComponent(canonical)}&text=${encodeURIComponent(title)}`,
+  );
+  await expect(x).toHaveAttribute('target', '_blank');
+  await page.getByRole('button', { name: 'Copy link' }).click();
+  await expect(page.getByRole('status')).toHaveText('Link copied');
+  await expect(page.getByRole('status')).toHaveCSS('text-transform', 'uppercase');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(canonical);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.keyboard.press('Escape');
+  await expect(share).toBeFocused();
+  await expect(share).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('status')).toBeEmpty();
+  await share.click();
+  await page.getByRole('button', { name: 'Close share options' }).click();
+  await expect(share).toBeFocused();
+  await expect(email).toBeHidden();
+});
+
+test('Escape closes sharing when clicking the toggle leaves focus outside the tray', async ({
+  page,
+}) => {
+  await page.goto(essayPath);
+  const outside = page.getByRole('link', { name: 'Get in touch' });
+  const share = page.getByRole('button', { name: 'Share this essay' });
+  await outside.focus();
+  await share.evaluate((button) => {
+    button.addEventListener('mousedown', (event) => event.preventDefault(), { once: true });
+  });
+  await share.click();
+  await expect(share).toHaveAttribute('aria-expanded', 'true');
+  await expect(outside).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(share).toHaveAttribute('aria-expanded', 'false');
+  await expect(outside).toBeFocused();
+});
+
+test('opens contact on demand, retains input and sends within the dialog', async ({ page }) => {
+  let challenges = 0;
+  await page.route('https://challenges.cloudflare.com/**', (route) => {
+    challenges++;
+    return route.abort();
+  });
+  let submissions = 0;
+  await page.route('**/api/contact', (route) => {
+    submissions++;
+    return route.fulfill({
+      status: submissions === 1 ? 500 : 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: submissions > 1 }),
+    });
+  });
+  const scripts: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script') scripts.push(request.url());
+  });
+  await page.goto(essayPath);
+  const trigger = page.getByRole('link', { name: 'Get in touch' });
+  await expect(trigger).toHaveAttribute('href', '/#contact');
+  expect(challenges).toBe(0);
+  const initialScriptCount = scripts.length;
+  await trigger.click();
+  const dialog = page.getByRole('dialog', {
+    name: 'Happy to talk systems, teams, or AI-assisted delivery.',
+  });
+  const name = dialog.getByRole('textbox', { name: 'Name' });
+  await expect(name).toBeFocused();
+  await expect.poll(() => challenges).toBe(1);
+  expect(scripts.length).toBeGreaterThan(initialScriptCount);
+  await name.fill('Ada Lovelace');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await expect(name).toHaveValue('Ada Lovelace');
+  await dialog.getByRole('textbox', { name: 'Email' }).fill('ada@example.com');
+  await dialog.getByRole('textbox', { name: 'Message' }).fill('Hello.');
+  await dialog.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Message' })).toHaveValue('Hello.');
+  await dialog.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(dialog.getByText('Message sent.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close contact form' }).click();
+  await expect(trigger).toBeFocused();
+});
+
+test.describe('essay without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('keeps contact and plain social share links usable', async ({ page }) => {
+    await page.goto(essayPath);
+    await expect(page.getByRole('button', { name: 'Share this essay' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Share by email' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Share on X (opens in a new tab)' })).toBeVisible();
+    await page.getByRole('link', { name: 'Get in touch' }).click();
+    await expect(page).toHaveURL('/#contact');
+  });
 });
