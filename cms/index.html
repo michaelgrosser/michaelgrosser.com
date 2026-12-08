@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Writing editor (local only)</title>
+    <link href="config.yml" type="application/yaml" rel="cms-config-url" />
+  </head>
+  <body>
+    <!--
+      Local-only editor for src/content/writing. Started by `npm run cms`; never part of the
+      Astro build, which reads only src/ and public/. Pinned so an upstream release can't
+      change how files are written without a deliberate bump here.
+    -->
+    <script src="https://unpkg.com/@sveltia/cms@5.6.7/dist/sveltia-cms.js"></script>
+  </body>
+</html>

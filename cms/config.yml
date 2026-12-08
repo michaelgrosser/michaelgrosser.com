@@ -1,0 +1,47 @@
+# Sveltia CMS, used only through "Work with Local Repository" on http://127.0.0.1.
+# The GitHub backend below is never signed in to; Sveltia requires one to be named.
+# Saving writes files into the working tree. Nothing is committed: leave Settings >
+# Developer > Git Commits off and use git as usual.
+backend:
+  name: github
+  repo: michaelgrosser/michaelgrosser.com
+  branch: main
+
+media_folder: src/content/writing
+media_libraries:
+  stock_assets:
+    providers: []
+
+# Without this, clearing the optional `updated` date writes `updated: ''`, which the
+# content schema rejects.
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: writing
+    label: Writing
+    label_singular: Essay
+    folder: src/content/writing
+    # Page-bundle form, so images sit next to the essay. Single-file essays
+    # (src/content/writing/<slug>.md) still build but are not listed here.
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Description, widget: text, maxlength: 160 }
+      - name: date
+        label: Date
+        widget: datetime
+        time_format: false
+        format: YYYY-MM-DD
+      - name: updated
+        label: Updated
+        widget: datetime
+        time_format: false
+        format: YYYY-MM-DD
+        required: false
+      - { name: draft, label: Draft, widget: boolean, default: true }
+      - { name: body, label: Body, widget: markdown }
