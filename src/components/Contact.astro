@@ -19,6 +19,12 @@ import SocialLinks from './SocialLinks.astro';
   </div>
 </section>
 
+<script>
+  import { initContactForm } from '../scripts/contact-form';
+
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach(initContactForm);
+</script>
+
 <style>
   .contact {
     background: var(--color-surface);

@@ -11,5 +11,11 @@ interface ImportMeta {
 
 interface Window {
   /** Injected by the Turnstile script when a site key is configured. */
-  turnstile?: { reset: (widget?: string) => void };
+  turnstile?: {
+    render: (
+      container: HTMLElement,
+      options: { sitekey: string; appearance: 'interaction-only' },
+    ) => string;
+    reset: (widget: string) => void;
+  };
 }
